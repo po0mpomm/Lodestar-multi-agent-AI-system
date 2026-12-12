@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lodestar"
+version = "0.1.0"
+description = "Multi-agent research assistant with hybrid DuckDB RAG, typed tool calling, and rules-first routing."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "agno>=3.0.0",
+    "duckdb>=1.1.0",
+    "fastembed>=0.5.0",
+    "filelock>=3.13.0",
+    "openai>=1.50.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "pypdf>=5.0.0",
+    "rich>=13.9.0",
+    "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.115.0",
+    "import-linter>=2.1",
+    "mypy>=1.13.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+lodestar = "lodestar.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "SIM", "UP", "PL", "PERF", "RUF"]
+ignore = ["PLR0913", "PLR0917"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+mypy_path = "src"
+
+[tool.importlinter]
+root_package = "lodestar"
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture"
+type = "layers"
+layers = [
+    "lodestar.cli",
+    "lodestar.evaluation",
+    "lodestar.coordinator",
+    "lodestar.testing",
+    "lodestar.agents",
+    "lodestar.tools",
+    "lodestar.ingestion",
+    "lodestar.retrieval",
+    "lodestar.ledger",
+    "lodestar.schemas",
+    "lodestar.errors",
+    "lodestar.config",
+]
+exhaustive = false

@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.import_linter_cache/
+htmlcov/
+.coverage
+*.lock
+
+# Local IDE & cache
+.vscode/
+.idea/
+
+# Local data & artifacts
+*.duckdb
+*.duckdb.wal
+logs/
+evals/results/*.json
+!evals/results/.gitkeep
+GenAI_Intern_-_Case_Study.pdf
