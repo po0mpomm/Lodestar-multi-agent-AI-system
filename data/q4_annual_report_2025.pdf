@@ -1,0 +1,81 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 540 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+18 TL
+(Lodestar Technologies - FY2025 Annual Performance Report) Tj
+T* (Page 1: Executive Summary) Tj
+T* (Total annual revenue in FY2025 reached 48.0 million USD, up 20% from 40.0 million USD in FY2024.) Tj
+T* (Recurring software subscriptions accounted for 82% of total revenue \(39.36 million USD\).) Tj
+T* (Gross margin expanded from 71.5% in FY2024 to 74.2% in FY2025 due to inference cost optimization.) Tj
+T* (Customer net dollar retention \(NDR\) stood at 118% at year-end, with 412 enterprise accounts.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 450 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+18 TL
+(Page 2: Quarterly Breakdown and Operating Margin) Tj
+T* (Q1-2025 revenue was 10.5 million USD; Q2-2025 was 11.4 million USD.) Tj
+T* (Q3-2025 revenue reached 12.6 million USD with an operating margin of 18.0%.) Tj
+T* (Q4-2025 revenue closed at 13.5 million USD, marking the strongest quarter in company history.) Tj
+T* (Research and development \(R&D\) investment totaled 9.6 million USD, or 20% of annual revenue.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 354 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+18 TL
+(Page 3: FY2026 Outlook and Risk Factors) Tj
+T* (Management projects FY2026 revenue growth between 15% and 18%, targeting 55.2 to 56.6 million USD.) Tj
+T* (Key operational risks include cloud GPU supply constraints and enterprise procurement cycles.) Tj
+T* (Capital expenditure is capped at 3.2 million USD for FY2026.) Tj
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000000914 00000 n 
+0000001040 00000 n 
+0000001541 00000 n 
+0000001667 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+2072
+%%EOF

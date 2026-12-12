@@ -1,0 +1,13 @@
+Lodestar Cloud Platform — Product FAQ
+
+Q: What uptime SLA does Lodestar Enterprise guarantee?
+A: Lodestar Enterprise guarantees 99.95% monthly uptime SLA, backed by multi-region active-active failover.
+
+Q: What are the Recovery Point Objective (RPO) and Recovery Time Objective (RTO)?
+A: For Enterprise tiers, RPO is 5 minutes and RTO is 15 minutes. Standard tiers have an RPO of 1 hour and RTO of 4 hours.
+
+Q: Which authentication and compliance standards are supported?
+A: Single Sign-On (SSO) via SAML 2.0 and OIDC is included on all Business and Enterprise plans. Lodestar is SOC2 Type II certified and supports HIPAA BAA on Enterprise agreements.
+
+Q: How is customer data encrypted?
+A: All data at rest uses AES-256 encryption and all traffic in transit uses TLS 1.3. Customer-managed encryption keys (CMEK) are available as an Enterprise add-on.

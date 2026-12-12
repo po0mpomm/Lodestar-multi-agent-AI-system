@@ -1,0 +1,28 @@
+Lodestar Engineering Handbook — Standards and Operations
+
+Section 1: Code Review Service Level Agreement
+Pull requests under 300 changed lines receive an initial peer review within 4 business hours. Changes touching authentication, billing, or database schemas require two approvals including one staff engineer. Automated CI checks (formatter, linter, strict type checker, and coverage gate) must be green before merge.
+
+Section 2: Canary Release Pipeline
+Production deployments roll out through three progressive stages: 5% canary traffic for 15 minutes, 25% for 30 minutes, and 100% general availability. Automatic rollback triggers immediately if HTTP 5xx error rates exceed 0.5% or p95 API latency increases by more than 40% over the trailing 1-hour baseline.
+
+Section 3: Database Migration Discipline
+Schema changes follow the expand-and-contract pattern so running application replicas never fail during rolling upgrades. Destructive column drops occur only in a subsequent release at least 7 days after application code stops reading the deprecated field.
+
+Section 4: Python Runtime and Dependency Pinning
+All backend services standardize on Python 3.12 with strict static typing enforced via mypy. Production builds install exclusively from pinned lockfiles verified with SHA-256 hashes, and weekly automated scanners flag critical CVEs with a 72-hour remediation SLA.
+
+Section 5: On-Call Rotation and Error Budgets
+Primary on-call rotations last 7 days with a dedicated secondary escalation engineer and a mandatory 48-hour recovery buffer before major feature launches. Services consume a monthly 0.05% error budget; exhausting more than 80% freezes non-critical feature releases in favor of reliability work.
+
+Section 6: Feature Flags and Experiment Hygiene
+New user-facing capabilities ship behind typed feature flags with explicit expiration dates not exceeding 60 days. Stale flags are pruned during monthly cleanup sprints to prevent dead code branches and combinatorial testing bloat.
+
+Section 7: Production Incident Readiness and Telemetry Standards
+Every production microservice emits structured JSON logs containing trace identifiers, tenant hashes, upstream latency buckets, and explicit failure categories so responders can isolate cascading bottlenecks within five minutes of an alert firing. Logs are shipped asynchronously to centralised cold storage with strict schema enforcement; unstructured print statements and raw user payloads are rejected by pre-commit hooks and CI linters before code ever reaches staging.
+
+Service owners maintain executable runbooks alongside each deployment manifest, detailing exact health-check endpoints, circuit-breaker thresholds, dependency timeouts, and rollback commands. When downstream third-party APIs return elevated HTTP 429 or 5xx responses, clients apply bounded exponential backoff with jitter and persist short-lived cooldown windows so subsequent invocations route directly to healthy fallback capacity rather than amplifying upstream congestion.
+
+Capacity reviews take place before every quarterly release cycle and compare synthetic load-test curves against p95 latency budgets under both cold-start and warm-session conditions. Any component whose warm p95 latency exceeds 60% of its service-level objective triggers a dedicated profiling sprint to inspect algorithmic bottlenecks, query plans, memory allocation hotspots, and lock contention before traffic increases.
+
+Data-layer migrations and index rebuilds execute under explicit read-write isolation with deterministic checksums so unchanged artifacts are never recomputed unnecessarily. Whenever a schema contract or embedding model changes, automated verification compares recall and refusal metrics on a versioned evaluation suite prior to promotion, ensuring that threshold shifts never silently degrade precision or cause ungrounded output in production workloads.

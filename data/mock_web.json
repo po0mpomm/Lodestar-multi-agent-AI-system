@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Global Enterprise AI Adoption Trends 2026",
+    "url": "https://mock.example.com/enterprise-ai-2026",
+    "snippet": "Enterprise software teams report 72% adoption of retrieval-augmented assistants for internal research, with hybrid keyword-vector search outperforming dense-only search on technical acronyms."
+  },
+  {
+    "title": "DuckDB Full-Text and Vector Search Overview",
+    "url": "https://mock.example.com/duckdb-hybrid-search",
+    "snippet": "DuckDB combines BM25 lexical scoring via the fts extension with array_cosine_similarity over fixed-size FLOAT arrays in a single embedded file."
+  },
+  {
+    "title": "Reciprocal Rank Fusion (RRF) Reference",
+    "url": "https://mock.example.com/rrf-paper",
+    "snippet": "Cormack et al. showed that Reciprocal Rank Fusion with k=60 reliably merges heterogeneous retrieval rankings without score calibration."
+  },
+  {
+    "title": "OpenRouter Free Tier Rate Limits",
+    "url": "https://mock.example.com/openrouter-free-limits",
+    "snippet": "OpenRouter free-variant endpoints enforce 20 requests per minute and 50 requests per day by default, increasing to 1,000 per day with $10 lifetime credits."
+  }
+]
