@@ -1,0 +1,10 @@
+{"id": "doc_1", "query": "What was Lodestar's total annual revenue in FY2025?", "expected_route": "document", "expected_source": "q4_annual_report_2025.pdf", "expected_substring": "48.0", "expected_number": null, "answerable": true}
+{"id": "doc_2", "query": "According to the remote work policy, how many PTO days do full-time staff accrue?", "expected_route": "document", "expected_source": "remote_work_policy.md", "expected_substring": "22", "expected_number": null, "answerable": true}
+{"id": "doc_3", "query": "What uptime SLA and RPO does Lodestar Enterprise guarantee in the FAQ?", "expected_route": "document", "expected_source": "product_faq.txt", "expected_substring": "99.95%", "expected_number": null, "answerable": true}
+{"id": "doc_4", "query": "What was Q3-2025 revenue and operating margin in the report?", "expected_route": "document", "expected_source": "q4_annual_report_2025.pdf", "expected_substring": "12.6", "expected_number": null, "answerable": true}
+{"id": "math_1", "query": "What is 18% of 2,450?", "expected_route": "math", "expected_source": null, "expected_substring": "441", "expected_number": 441.0}
+{"id": "math_2", "query": "Calculate (1250 - 350) * 1.15", "expected_route": "math", "expected_source": null, "expected_substring": "1035", "expected_number": 1035.0}
+{"id": "gen_1", "query": "Hello! Who are you?", "expected_route": "general", "expected_source": null, "expected_substring": null, "expected_number": null}
+{"id": "gen_2", "query": "Search the web for DuckDB hybrid search", "expected_route": "general", "expected_source": null, "expected_substring": null, "expected_number": null}
+{"id": "hyb_1", "query": "Take the FY2025 annual revenue in the report and project 12% growth.", "expected_route": "hybrid", "expected_source": "q4_annual_report_2025.pdf", "expected_substring": "53.76", "expected_number": 53.76}
+{"id": "ref_1", "query": "According to the report, what is the CEO's annual salary?", "expected_route": "document", "expected_source": null, "expected_substring": null, "expected_number": null, "answerable": false}
