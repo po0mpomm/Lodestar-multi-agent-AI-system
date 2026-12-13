@@ -15,23 +15,19 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from lodestar.agents.general import GeneralAgent
 from lodestar.agents.models import (
     AgentRunner,
     AgnoRunner,
     read_active_cooldowns,
     read_daily_budget_used,
 )
-from lodestar.agents.retriever import RetrieverAgent
 from lodestar.config import Settings
-from lodestar.coordinator.classifier import LLMClassifier
 from lodestar.coordinator.coordinator import Coordinator
-from lodestar.coordinator.rules import RuleRouter
+from lodestar.coordinator.factory import open_runtime
 from lodestar.errors import ConfigError, LodestarError
 from lodestar.evaluation import run_e2e_evaluation
 from lodestar.ingestion.pipeline import ingest_directory
 from lodestar.retrieval.embedder import Embedder, FastEmbedder
-from lodestar.retrieval.search import HybridRetriever
 from lodestar.retrieval.store import (
     count_chunks,
     get_fts_built_at,
@@ -39,8 +35,7 @@ from lodestar.retrieval.store import (
     open_connection,
 )
 from lodestar.schemas import AssistantResponse
-from lodestar.tools.registry import build_general_tools, build_retriever_tools
-from lodestar.tools.web_search import MockWebSearch
+from lodestar.server import serve_agent_os
 
 _PREVIEW_CHARS = 140
 _PRIVACY_NOTICE = (
@@ -69,16 +64,6 @@ def _load_settings() -> Settings:
         raise ConfigError(f"Invalid configuration: {exc}") from exc
 
 
-def _document_titles(settings: Settings) -> list[str]:
-    if not settings.db_path.exists():
-        return []
-    try:
-        with open_connection(settings.db_path, read_only=True, load_fts=False) as con:
-            return [title for _, _, title in list_document_titles(con)]
-    except LodestarError:
-        return []
-
-
 @contextmanager
 def open_coordinator(
     settings: Settings,
@@ -87,20 +72,10 @@ def open_coordinator(
     runner: AgentRunner | None = None,
 ) -> Iterator[Coordinator]:
     """Yield a Coordinator backed by a lazily opened warm read-only DuckDB connection."""
-    embedder = embedder or FastEmbedder(settings.embedding_model, settings.embedding_dim)
-    runner = runner or AgnoRunner(settings)
-    titles = _document_titles(settings)
-    rules = RuleRouter(doc_titles=titles)
-    with HybridRetriever(settings, embedder) as retriever:
-        yield Coordinator(
-            settings=settings,
-            rule_router=rules,
-            classifier=LLMClassifier(runner, settings, rules, titles),
-            retriever_agent=RetrieverAgent(
-                runner, build_retriever_tools(retriever, embedder, settings)
-            ),
-            general_agent=GeneralAgent(runner, build_general_tools(MockWebSearch())),
-        )
+    active_embedder = embedder or FastEmbedder(settings.embedding_model, settings.embedding_dim)
+    active_runner = runner or AgnoRunner(settings)
+    with open_runtime(settings, embedder=active_embedder, runner=active_runner) as runtime:
+        yield runtime.coordinator
 
 
 def _preview(text: str) -> str:
@@ -298,6 +273,29 @@ def doctor() -> None:
                 else "[red]missing (re-run ingest)[/red]",
             )
     console.print(table)
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option("--host", help="Bind host (localhost by default).")] = (
+        "127.0.0.1"
+    ),
+    port: Annotated[int, typer.Option("--port", min=1, max=65535, help="Bind port.")] = 7777,
+) -> None:
+    """Start the Agno AgentOS server and local browser UI."""
+    console.print(
+        f"[bold cyan]Local Web UI:[/bold cyan] http://{escape(host)}:{port}/ui  |  "
+        f"[bold cyan]OpenAPI Docs:[/bold cyan] http://{escape(host)}:{port}/docs"
+    )
+    console.print(
+        "[dim]Privacy notice: free-tier OpenRouter models may log prompts; "
+        "use non-sensitive documents only.[/dim]"
+    )
+    try:
+        serve_agent_os(_load_settings(), host=host, port=port)
+    except LodestarError as exc:
+        _error_panel(exc, "Serve Error")
+        raise typer.Exit(code=1) from exc
 
 
 @app.command(name="eval")

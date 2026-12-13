@@ -22,13 +22,21 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ui = [
+    "fastapi>=0.115.0",
+    "python-multipart>=0.0.18",
+    "uvicorn>=0.32.0",
+]
 dev = [
+    "fastapi>=0.115.0",
     "hypothesis>=6.115.0",
     "import-linter>=2.1",
     "mypy>=1.13.0",
     "pytest>=8.3.0",
     "pytest-cov>=6.0.0",
+    "python-multipart>=0.0.18",
     "ruff>=0.7.0",
+    "uvicorn>=0.32.0",
 ]
 
 [project.scripts]
@@ -36,6 +44,9 @@ lodestar = "lodestar.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+lodestar = ["static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -68,6 +79,7 @@ name = "Layered architecture"
 type = "layers"
 layers = [
     "lodestar.cli",
+    "lodestar.server",
     "lodestar.evaluation",
     "lodestar.coordinator",
     "lodestar.testing",

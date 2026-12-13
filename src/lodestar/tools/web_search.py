@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -56,23 +57,29 @@ class MockWebSearch:
     def __init__(self, fixture_path: Path = _DEFAULT_FIXTURE) -> None:
         self._fixture_path = fixture_path
         self._entries: list[dict[str, Any]] | None = None
+        self._lock = threading.Lock()
 
     def _load_entries(self) -> list[dict[str, Any]] | None:
         if self._entries is not None:
             return self._entries
-        resolved = _resolve_fixture(self._fixture_path)
-        if not resolved.exists():
-            return None
-        try:
-            loaded = json.loads(resolved.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise ToolInputError(
-                f"Mock web search fixture '{resolved.name}' is invalid: {exc}"
-            ) from exc
-        if not isinstance(loaded, list):
-            raise ToolInputError(f"Mock web search fixture '{resolved.name}' must be a JSON list.")
-        self._entries = loaded
-        return self._entries
+        with self._lock:
+            if self._entries is not None:
+                return self._entries
+            resolved = _resolve_fixture(self._fixture_path)
+            if not resolved.exists():
+                return None
+            try:
+                loaded = json.loads(resolved.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ToolInputError(
+                    f"Mock web search fixture '{resolved.name}' is invalid: {exc}"
+                ) from exc
+            if not isinstance(loaded, list):
+                raise ToolInputError(
+                    f"Mock web search fixture '{resolved.name}' must be a JSON list."
+                )
+            self._entries = loaded
+            return self._entries
 
     def search(self, query: str, *, limit: int = 3) -> WebSearchOutput:
         entries = self._load_entries()

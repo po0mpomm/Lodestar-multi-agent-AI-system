@@ -75,6 +75,18 @@ def test_cli_ingest_ask_chat_doctor_and_eval(
     assert eval_err.exit_code == 1
     assert "missing key" in eval_err.stdout
 
+    # 6. Serve command delegates host/port cleanly and surfaces ConfigError
+    with patch("lodestar.cli.serve_agent_os") as mock_serve:
+        serve_ok = runner.invoke(app, ["serve", "--host", "127.0.0.1", "--port", "7788"])
+    assert serve_ok.exit_code == 0
+    assert "http://127.0.0.1:7788/ui" in serve_ok.stdout
+    mock_serve.assert_called_once()
+
+    with patch("lodestar.cli.serve_agent_os", side_effect=ConfigError("install ui extra")):
+        serve_err = runner.invoke(app, ["serve"])
+    assert serve_err.exit_code == 1
+    assert "install ui extra" in serve_err.stdout
+
 
 def test_cli_escapes_rich_markup_and_handles_invalid_env() -> None:
     buf = io.StringIO()

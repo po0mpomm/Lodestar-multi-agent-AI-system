@@ -1,4 +1,4 @@
-.PHONY: setup ingest ask eval test lint
+.PHONY: setup ingest ask serve eval test lint
 
 ifeq ($(OS),Windows_NT)
   PYTHON ?= py -3.12
@@ -16,6 +16,9 @@ ingest:
 
 ask:
 	$(VENV_BIN)/lodestar ask "$(QUERY)" --trace
+
+serve:
+	$(VENV_BIN)/lodestar serve
 
 eval:
 	$(VENV_BIN)/lodestar eval

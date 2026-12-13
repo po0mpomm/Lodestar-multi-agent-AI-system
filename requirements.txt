@@ -1,6 +1,7 @@
 # Cross-platform pinned runtime dependencies (Python 3.12)
 agno==3.3.3
 duckdb==2.0.1
+fastapi==0.168.0
 fastembed==0.9.1
 filelock==4.5.1
 httpx==0.29.0
@@ -12,6 +13,8 @@ pydantic==2.14.4
 pydantic-settings==2.16.4
 pypdf==7.3.1
 python-dotenv==1.2.4
+python-multipart==0.0.34
 rich==15.0.0
 tokenizers==0.23.3
 typer==0.29.3
+uvicorn==0.56.0

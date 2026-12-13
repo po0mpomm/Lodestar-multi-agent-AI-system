@@ -15,7 +15,7 @@
 | **Storage & Search** | Single **DuckDB** file (`FLOAT[384]` vectors + `fts` BM25 extension) | Qdrant/Milvus + separate BM25 service; DuckDB persisted HNSW (experimental) | Corpus > ~20,000 realistic chunks or warm p95 > 500 ms |
 | **Hybrid Ranking** | Exact cosine + digit-preserving BM25 + **RRF** ($k=60$) + cosine threshold (`0.70`) | Weighted score sum; rank-only top-$k$ (cannot refuse unanswerable queries) | Labelled data justifying a cross-encoder reranker |
 | **Embeddings** | Local **FastEmbed** (`BAAI/bge-small-en-v1.5`, 384-d ONNX on CPU) | Remote OpenRouter embeddings (consumes generation quota) | Domain-heavy terminology requiring larger embeddings |
-| **Interface** | **Typer + Rich CLI** (`ingest`, `ask`, `chat`, `doctor`, `eval`) | Custom web frontend / FastAPI (optional P2 AgentOS seam preserved) | Multi-user HTTP or browser frontend consumer |
+| **Interface** | **Typer + Rich CLI** + **Agno AgentOS** (`lodestar serve` + local `/ui`) | Heavy JS/Node frontend build pipeline | Multi-tenant SaaS frontend with user accounts |
 
 ---
 
@@ -83,3 +83,8 @@
   2. Explicit `_run_error_detail()` interception + ref-counted thread-safe `_quiet_agno_logger()`.
   3. Same-model prompt-JSON fallback on native `output_schema` failure (including Agno's ambiguous `"Provider returned error"`), caching `_no_native_schema` only on real API rejections (never on transient `ValidationError`).
   4. Persisted, `FileLock`-merged 5-minute model cooldown (`logs/model_cooldown.json`) refreshed mid-session, plus immediate failover on blank text completions (`content=""`).
+
+### ADR-009: Agno AgentOS Server & Zero-Build Local Web UI (`lodestar serve`)
+- **Context:** The system needs an interactive UI option compatible with Agno AgentOS (`https://os.agno.com`) without duplicating orchestration logic, breaking multi-agent tool isolation, or pulling a Node/React build toolchain or unused heavy extras (`sqlalchemy`, `opentelemetry`, `fastmcp`).
+- **Decision:** Extract shared runtime wiring into `lodestar.coordinator.factory` (`build_runtime` / `open_runtime`) and mount `lodestar.server` directly under `lodestar.cli` in the `import-linter` hierarchy. Register the two strictly isolated Agno agents (`retriever-agent`, `general-agent`) plus a `lodestar-coordinator` Agno `Workflow` inside `AgentOS(telemetry=False)`, alongside a typed `POST /api/ask` endpoint and a single static, CSP-hardened, `textContent`-only `GET /ui` page using minimal dependencies (`fastapi`, `uvicorn`, `python-multipart`).
+- **Performance & Safety:** A single FastAPI lifespan keeps `FastEmbedder`, read-only DuckDB + FTS, and the 256-entry LRU query cache warm across requests; synchronous retrieval/LLM work runs off the event loop via `asyncio.to_thread`; server binds strictly to `127.0.0.1:7777` by default; `LodestarError` subclasses map cleanly to `400`/`404`/`429`/`502`/`503` without exposing tracebacks or secrets.

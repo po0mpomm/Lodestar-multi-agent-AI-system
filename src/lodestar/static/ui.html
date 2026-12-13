@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lodestar — Multi-Agent Research Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.86rem; }
+    .nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .nav a:hover { border-color: var(--accent); }
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
+    .pill.err { color: var(--err); border-color: rgba(248, 113, 113, 0.4); }
+    .pill.accent { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+    .notice {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    button.primary {
+      padding: 0 20px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #082f49;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:disabled { opacity: 0.55; cursor: wait; }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .sample-btn {
+      font-size: 0.78rem;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      cursor: pointer;
+    }
+    .sample-btn:hover { color: var(--text); border-color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card h2 { margin: 0; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .answer-body { white-space: pre-wrap; font-size: 0.98rem; margin: 0; }
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .meta-grid strong { color: var(--text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; border-top: none; }
+    td.mono { font-family: var(--mono); white-space: nowrap; }
+    .error-box {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    details summary { cursor: pointer; color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+    .empty { color: var(--muted); font-size: 0.86rem; margin: 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Lodestar</h1>
+        <p>Multi-Agent AI Research Assistant · Agno AgentOS + DuckDB Hybrid RAG</p>
+      </div>
+      <div class="nav">
+        <span id="status-pill" class="pill">Checking index...</span>
+        <a href="/docs" target="_blank" rel="noopener">AgentOS OpenAPI</a>
+        <a href="/info" target="_blank" rel="noopener">OS Info</a>
+      </div>
+    </header>
+
+    <div class="notice">
+      Privacy notice: free-tier OpenRouter models may log prompts and retrieved excerpts. Use non-sensitive documents only.
+    </div>
+
+    <form id="ask-form" autocomplete="off">
+      <input id="query-input" type="text" maxlength="2000" placeholder="Ask a math, general, document, or hybrid question..." required>
+      <button id="ask-btn" class="primary" type="submit">Ask</button>
+    </form>
+
+    <div class="samples" aria-label="Sample queries">
+      <button type="button" class="sample-btn" data-q="What is 18% of 2,450?">Math: 18% of 2,450</button>
+      <button type="button" class="sample-btn" data-q="Hello! Who are you?">General: Greeting</button>
+      <button type="button" class="sample-btn" data-q="What does the report say about FY2025 revenue?">Document: FY2025 revenue</button>
+      <button type="button" class="sample-btn" data-q="Take the FY2025 annual revenue in the report and project 12% growth.">Hybrid: Revenue + 12% growth</button>
+    </div>
+
+    <div id="error-box" class="error-box hidden" role="alert"></div>
+    <div id="result-root"></div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById("ask-form");
+      const input = document.getElementById("query-input");
+      const btn = document.getElementById("ask-btn");
+      const errorBox = document.getElementById("error-box");
+      const resultRoot = document.getElementById("result-root");
+      const statusPill = document.getElementById("status-pill");
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      async function loadStatus() {
+        try {
+          const res = await fetch("/api/status");
+          if (!res.ok) return;
+          const s = await res.json();
+          const keyState = s.api_key_configured ? "key ok" : "no API key";
+          statusPill.textContent = `${s.indexed_documents} docs · ${s.indexed_chunks} chunks · ${keyState}`;
+          statusPill.className = s.indexed_chunks > 0 ? "pill ok" : "pill warn";
+        } catch (_) {
+          statusPill.textContent = "status unavailable";
+        }
+      }
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove("hidden");
+      }
+
+      function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.add("hidden");
+      }
+
+      function renderResponse(data) {
+        resultRoot.textContent = "";
+
+        const ansCard = el("section", "card");
+        const ansHead = el("div", "card-head");
+        ansHead.appendChild(el("h2", "", "Answer"));
+        ansHead.appendChild(
+          el("span", data.grounded ? "pill ok" : "pill warn", data.grounded ? "grounded" : "ungrounded")
+        );
+        ansCard.appendChild(ansHead);
+        ansCard.appendChild(el("p", "answer-body", data.answer));
+        resultRoot.appendChild(ansCard);
+
+        const routeCard = el("section", "card");
+        const routeHead = el("div", "card-head");
+        routeHead.appendChild(el("h2", "", "Routing & Execution"));
+        routeHead.appendChild(el("span", "pill accent", data.route));
+        routeCard.appendChild(routeHead);
+
+        const meta = el("div", "meta-grid");
+        const pairs = [
+          ["Agents", (data.agents || []).join(", ") || "none"],
+          ["Decision", `${data.route_source}: ${data.route_reason}`],
+          ["Model", data.model],
+          ["Requests", data.model_requests],
+          ["Latency", `${data.latency_ms} ms`],
+        ];
+        for (const [k, v] of pairs) {
+          const item = el("span");
+          item.appendChild(el("strong", "", `${k}: `));
+          item.appendChild(document.createTextNode(String(v)));
+          meta.appendChild(item);
+        }
+        routeCard.appendChild(meta);
+        resultRoot.appendChild(routeCard);
+
+        const chunksCard = el("section", "card");
+        const chunksHead = el("div", "card-head");
+        const chunks = data.chunks || [];
+        chunksHead.appendChild(el("h2", "", `Retrieved Chunks (${chunks.length})`));
+        chunksCard.appendChild(chunksHead);
+
+        if (chunks.length === 0) {
+          chunksCard.appendChild(
+            el("p", "empty", "None — retrieval was skipped for this route or no chunk passed the relevance threshold.")
+          );
+        } else {
+          const tbl = el("table");
+          const thead = el("thead");
+          const hr = el("tr");
+          for (const h of ["Chunk ID", "Source", "Locator", "Cosine", "RRF", "Text"]) {
+            hr.appendChild(el("th", "", h));
+          }
+          thead.appendChild(hr);
+          tbl.appendChild(thead);
+
+          const tbody = el("tbody");
+          for (const c of chunks) {
+            const tr = el("tr");
+            tr.appendChild(el("td", "mono", c.chunk_id));
+            tr.appendChild(el("td", "", c.source));
+            tr.appendChild(el("td", "", c.locator));
+            tr.appendChild(el("td", "mono", c.cosine_score != null ? Number(c.cosine_score).toFixed(3) : "-"));
+            tr.appendChild(el("td", "mono", c.rrf_score != null ? Number(c.rrf_score).toFixed(4) : "-"));
+            tr.appendChild(el("td", "", c.text));
+            tbody.appendChild(tr);
+          }
+          tbl.appendChild(tbody);
+          chunksCard.appendChild(tbl);
+        }
+        resultRoot.appendChild(chunksCard);
+
+        const traceCard = el("section", "card");
+        const details = el("details");
+        const tools = data.tool_calls || [];
+        if (tools.length > 0) details.open = true;
+        details.appendChild(el("summary", "", `Tool Calls Trace (${tools.length})`));
+        if (tools.length === 0) {
+          details.appendChild(el("p", "empty", "No tools called."));
+        } else {
+          const tbl = el("table");
+          const thead = el("thead");
+          const hr = el("tr");
+          for (const h of ["Tool", "Status", "Latency", "Arguments"]) {
+            hr.appendChild(el("th", "", h));
+          }
+          thead.appendChild(hr);
+          tbl.appendChild(thead);
+          const tbody = el("tbody");
+          for (const tc of tools) {
+            const tr = el("tr");
+            tr.appendChild(el("td", "mono", tc.name));
+            tr.appendChild(el("td", "", tc.ok ? "ok" : `error: ${tc.error || "failed"}`));
+            tr.appendChild(el("td", "mono", `${tc.latency_ms} ms`));
+            tr.appendChild(el("td", "mono", JSON.stringify(tc.arguments || {})));
+            tbody.appendChild(tr);
+          }
+          tbl.appendChild(tbody);
+          details.appendChild(tbl);
+        }
+        traceCard.appendChild(details);
+        resultRoot.appendChild(traceCard);
+      }
+
+      async function submitQuery(query) {
+        const trimmed = query.trim();
+        if (!trimmed) return;
+        clearError();
+        btn.disabled = true;
+        btn.textContent = "Running...";
+        try {
+          const res = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: trimmed }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showError(data.detail || `Request failed (${res.status})`);
+            return;
+          }
+          renderResponse(data);
+        } catch (err) {
+          showError(`Network error: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Ask";
+        }
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submitQuery(input.value);
+      });
+
+      for (const sbtn of document.querySelectorAll(".sample-btn")) {
+        sbtn.addEventListener("click", () => {
+          const q = sbtn.getAttribute("data-q") || "";
+          input.value = q;
+          submitQuery(q);
+        });
+      }
+
+      loadStatus();
+    })();
+  </script>
+</body>
+</html>

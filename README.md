@@ -1,6 +1,6 @@
 # Lodestar — Multi-Agent AI Research Assistant
 
-Lodestar is a multi-agent research assistant built with **Agno**, **OpenRouter**, **DuckDB**, and **FastEmbed**. It routes each query to the right specialist path—general reasoning, safe AST arithmetic, hybrid document retrieval, or a two-step typed hand-off—and renders every response with the handling agent(s), route rationale, and retrieved evidence chunks.
+Lodestar is a multi-agent research assistant built with **Agno** (SDK + **AgentOS**), **OpenRouter**, **DuckDB**, and **FastEmbed**. It routes each query to the right specialist path—general reasoning, safe AST arithmetic, hybrid document retrieval, or a two-step typed hand-off—and renders every response with the handling agent(s), route rationale, and retrieved evidence chunks via either the Rich CLI or the local Agno AgentOS UI (`lodestar serve`).
 
 ---
 
@@ -41,6 +41,7 @@ Measured live against OpenRouter (`google/gemma-4-31b-it:free` primary with auto
 ```mermaid
 flowchart TD
     CLI["CLI (Typer + Rich)"] --> Coord["Coordinator"]
+    UI["Agno AgentOS & Local /ui (lodestar serve)"] --> Coord
     Coord -->|"O(q) regex + title frozenset"| Rules{"RuleRouter"}
     Rules -->|"Unambiguous (0 LLM calls)"| Dispatch["Route Dispatch"]
     Rules -->|"Ambiguous (None)"| Clf["LLM Classifier (1 call, Pydantic)"]
@@ -130,9 +131,9 @@ Tool Calls Trace:
 | **Irrelevance Detection** | Union cosine threshold (`0.70`) | Rank-only top-k | Rank-only always returns chunks; thresholding lets Lodestar refuse unanswerable queries. | Adding a cross-encoder reranker. |
 | **Embeddings** | Local FastEmbed (`BAAI/bge-small-en-v1.5`) | OpenRouter embeddings | Preserves free API quota for generation and enables offline ingestion. | Domain jargon requires larger embeddings. |
 | **Resilience** | `TokenBucket` + atomic `DailyBudget` + Agno `RunStatus.error` failover + persisted 5-min circuit breaker | Raw single-model call | Free-tier upstream providers intermittently 429 (`"Provider returned error"`); quiet failover + persisted cooldown keeps single-shot `ask` fast and clean. | Moving to paid SLA endpoints. |
-| **Interface** | Typer + Rich CLI | FastAPI / custom web UI | CLI directly renders answer, agent, chunks, and `--trace` and is snapshot-testable. | External service or web UI consumer is added. |
+| **Interface** | Typer + Rich CLI + Agno AgentOS (`lodestar serve`, `/ui`, `/docs`) | Heavy React/Node frontend | CLI is fast and snapshot-testable; AgentOS exposes isolated Agno agents, the Coordinator workflow (`os.agno.com`), and a zero-build XSS-safe `/ui` page over one warm runtime. | Multi-user auth / external web app deployment. |
 
-See [docs/architecture_decisions.md](docs/architecture_decisions.md) for the full Architecture Decision Records (ADR-001 to ADR-008).
+See [docs/architecture_decisions.md](docs/architecture_decisions.md) for the full Architecture Decision Records (ADR-001 to ADR-009).
 
 ---
 
@@ -185,6 +186,11 @@ cp .env.example .env
 .venv/bin/lodestar ask "What does the report say about FY2025 revenue?" --trace
 .venv/bin/lodestar ask "Take the FY2025 annual revenue in the report and project 12% growth." --trace
 .venv/bin/lodestar doctor
+
+# 4. (Optional) Start Agno AgentOS + Local Browser UI
+.venv/bin/lodestar serve
+# Open http://127.0.0.1:7777/ui (local UI), http://127.0.0.1:7777/docs (OpenAPI),
+# or connect https://os.agno.com to http://127.0.0.1:7777
 ```
 
 ### Windows (PowerShell)
@@ -205,6 +211,11 @@ copy .env.example .env
 .venv\Scripts\lodestar ask "What does the report say about FY2025 revenue?" --trace
 .venv\Scripts\lodestar ask "Take the FY2025 annual revenue in the report and project 12% growth." --trace
 .venv\Scripts\lodestar doctor
+
+# 4. (Optional) Start Agno AgentOS + Local Browser UI
+.venv\Scripts\lodestar serve
+# Open http://127.0.0.1:7777/ui (local UI), http://127.0.0.1:7777/docs (OpenAPI),
+# or connect https://os.agno.com to http://127.0.0.1:7777
 ```
 
 ---
@@ -223,10 +234,12 @@ lodestar/
     retrieval/          FastEmbedder, DuckDB store, RRF fusion, LRU cache, KMP context merge
     tools/              AST calculator, document search/lookup, cached mock web search, registry
     agents/             Prompts, AgnoRunner (circuit breaker + failover), Retriever & General agents
-    coordinator/        RuleRouter, LLMClassifier, Coordinator
+    coordinator/        RuleRouter, LLMClassifier, Coordinator, shared runtime factory
     evaluation.py       Labelled end-to-end evaluation (stub or live)
     testing.py          Deterministic stub runner for offline tests
-    cli.py              Typer + Rich CLI (ingest, ask, chat, doctor, eval)
+    server.py           Agno AgentOS server, Coordinator workflow, typed /api/ask, and /ui
+    static/ui.html      Zero-build, XSS-safe local browser UI (CSP-hardened)
+    cli.py              Typer + Rich CLI (ingest, ask, chat, serve, doctor, eval)
   data/                 7 sample documents + mock_web.json
   evals/                retrieval_set.jsonl, tune.py, e2e_set.jsonl, run_eval.py
   bench/                10,000-chunk retrieval latency benchmark
@@ -241,6 +254,5 @@ lodestar/
 
 ## 9. What I Would Do Next
 
-- Add an optional **Agno AgentOS** entrypoint (`lodestar serve`) reusing `open_coordinator()`.
-- Add a lightweight **cross-encoder reranker** behind a config flag if corpus size grows past 10k chunks.
-- Add **DuckDB HNSW** indexing if corpus exceeds ~20,000 chunks or warm retrieval p95 exceeds 500 ms.
+- Add a lightweight **cross-encoder reranker** behind a config flag if corpus size grows past 10k chunks or cosine score separation narrows.
+- Add **DuckDB HNSW** indexing if corpus exceeds ~20,000 chunks or warm retrieval p95 exceeds 500 ms (once DuckDB removes the experimental persistence flag).
