@@ -82,6 +82,7 @@ def test_agent_os_discovery_and_agent_isolation(tmp_path: Path) -> None:
         status_data = status.json()
         assert status_data["indexed_documents"] >= 7
         assert status_data["indexed_chunks"] > 0
+        assert "q4_annual_report_2025.pdf" in status_data["documents"]
         assert "openrouter_api_key" not in status_data
 
 

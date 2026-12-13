@@ -81,6 +81,7 @@ class ServerStatus(BaseModel):
     fallback_model: str
     indexed_documents: int
     indexed_chunks: int
+    documents: list[str] = Field(default_factory=list)
 
 
 def _error_status(exc: LodestarError) -> int:
@@ -220,21 +221,22 @@ def _build_coordinator_workflow(runtime: RuntimeContext) -> Workflow:
 
 
 def _read_status(settings: Settings) -> ServerStatus:
-    docs = 0
+    docs: list[str] = []
     chunks = 0
     if settings.db_path.exists():
         try:
             with open_connection(settings.db_path, read_only=True, load_fts=False) as con:
                 chunks = count_chunks(con)
-                docs = len(list_document_titles(con))
+                docs = sorted(filename for _, filename, _ in list_document_titles(con))
         except LodestarError:
             pass
     return ServerStatus(
         api_key_configured=bool(settings.openrouter_api_key.get_secret_value()),
         primary_model=settings.primary_model,
         fallback_model=settings.fallback_model,
-        indexed_documents=docs,
+        indexed_documents=len(docs),
         indexed_chunks=chunks,
+        documents=docs,
     )
 
 
