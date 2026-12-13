@@ -395,11 +395,3 @@ lodestar/
 │   └── fault/              Budget, retry, failover, circuit-breaker, and DB-lock resilience tests
 └── docs/                   PRD, TRD, and Architecture Decision Records (ADR-001 to ADR-009)
 ```
-
----
-
-## 9. What I Would Do Next
-
-- Add a lightweight **cross-encoder reranker** behind a config flag if corpus size grows past ~10k chunks or cosine score separation narrows.
-- Add **DuckDB HNSW** indexing if corpus exceeds ~20,000 chunks or warm retrieval p95 exceeds 500 ms (once DuckDB removes the experimental persistence flag).
-- Add an optional `[ocr]` fallback (`pypdfium2` + `rapidocr-onnxruntime`) in `loaders.py` for scanned or print-flattened PDFs.
